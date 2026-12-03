@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gilberdyke Solar with UrbanChain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: clear, confident UrbanChain commercial explainer for a solar developer and its investors.
+IDEA: the half-hourly settlement trace UC runs — matched, top-up, surplus — shown live.
+PICTURE: UC flow (farm → UC matching layer → Council, with top-up and surplus) above an interactive day profile.
+COLOUR and TYPE: UrbanChain brand — navy #0D0B2E ink, mint #00E5BF accent, purple #6C5CE7 spill, amber #F59E0B grid; DM Sans, mono labels.
+LAYOUT: navy hero with clickable flow; white band with live chart; questions; route options; two case studies; next steps.
+*/
+:root{color-scheme:light dark;
+--navy:#0D0B2E;--mint:#00E5BF;--mintd:#00B396;--purple:#6C5CE7;--amber:#F59E0B;
+--bg:light-dark(#ffffff,#0D0B2E);--bg2:light-dark(#F8F9FA,#14113a);--panel:light-dark(#ffffff,#1a1640);
+--ink:light-dark(#0D0B2E,#f1f0fa);--soft:light-dark(#495057,#c3c0dc);--dim:light-dark(#868E96,#9a96bd);--line:light-dark(#E9ECEF,#2a2556);
+--mtext:light-dark(#00A88B,#00E5BF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16.5px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+b,strong{font-weight:500}
+.band{padding:clamp(32px,4.5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0;color:inherit}
+h1{font-size:clamp(34px,4.8vw,52px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.2vw,40px);font-weight:500;letter-spacing:-.015em;margin-bottom:12px}
+h3{font-size:19px;font-weight:500}
+em{font-style:italic;font-weight:400;color:var(--mtext)}
+.hero em{color:var(--mint)}
+p{margin:.5em 0;max-width:68ch;color:var(--soft)}
+.lbl{font:400 12.5px/1.4 "JetBrains Mono",monospace;color:var(--dim);margin-bottom:12px;display:block}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;margin-bottom:28px;color:#fff}
+.brand svg{width:28px;height:28px}
+.hero{background:var(--navy);color:#fff}
+.hero p{color:#c9c6e6;font-size:17.5px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 24px;margin:18px 0 0;padding:0;list-style:none;font-size:14.5px;color:#c9c6e6}
+.facts b{color:#fff}
+.flow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;margin-top:32px;align-items:center}
+.flow svg{width:100%;height:auto;display:block}
+.node{cursor:pointer}.node:focus{outline:none}
+.node.on rect,.node:focus-visible rect{stroke:var(--mint);stroke-width:3}
+.panel{background:#1a1640;border:1px solid #2a2556;border-radius:14px;padding:22px 24px;min-height:230px}
+.panel h3{color:var(--mint);margin-bottom:8px}
+.panel p{color:#dcdaf0;font-size:15.5px}
+.hint{font:400 12.5px/1.4 "JetBrains Mono",monospace;color:#8e89b8!important;margin-top:12px}
+.flowline{stroke-dasharray:6 8;animation:run 1.4s linear infinite}
+@keyframes run{to{stroke-dashoffset:-28}}
+@media(prefers-reduced-motion:reduce){.flowline{animation:none}}
+.ctrls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin:20px 0}
+label{font-weight:500;font-size:14.5px;display:flex;justify-content:space-between;gap:10px}
+label output{font-weight:400;color:var(--dim);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--mintd);font-size:16px}
+input[type=range]:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.stat{border-top:3px solid var(--c);padding-top:10px}
+.stat b{display:block;font:700 clamp(26px,3.2vw,38px)/1 "DM Sans",sans-serif;white-space:nowrap;color:var(--ink)}
+.stat span{font-size:14px;color:var(--soft)}
+.note{font-size:13.5px;color:var(--dim)}
+.alt{background:var(--bg2)}
+.qgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;margin-top:22px}
+.tabs{display:flex;flex-direction:column;gap:6px}
+.tabs button{all:unset;cursor:pointer;padding:12px 16px;border-radius:10px;font-weight:500;font-size:15px;min-height:44px;box-sizing:border-box;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:inset 3px 0 0 var(--mint)}
+:root[data-theme=dark] .tabs button[aria-selected=true]{background:#2a2556}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-selected=true]{background:#2a2556}}
+.tabs button:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.ans ul{padding-left:20px;margin:10px 0 0;color:var(--soft)}.ans li{margin:7px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font:500 13px/1 "JetBrains Mono",monospace;padding:8px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.chip.hi{background:var(--mint);border-color:var(--mint);color:var(--navy)}
+.cs{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.cs+.cs{margin-top:28px;padding-top:28px;border-top:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.kpi b{display:block;font:700 clamp(26px,3vw,34px)/1 "DM Sans",sans-serif;color:var(--ink);white-space:nowrap}
+.kpi span{font-size:14px;color:var(--soft)}
+.kpi{border-left:3px solid var(--mint);padding-left:12px}
+blockquote{margin:14px 0 0;padding:14px 18px;border-left:3px solid var(--purple);background:var(--bg2);border-radius:0 10px 10px 0;color:var(--ink);font-weight:400}
+blockquote cite{display:block;font-style:normal;font-size:13.5px;color:var(--dim);margin-top:6px}
+a{color:var(--mtext);font-weight:500}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.step h3{margin-bottom:4px}.step p{font-size:15px}
+.step .lbl{color:var(--mtext)}
+footer{background:var(--navy);color:#c9c6e6;font-size:14.5px}
+footer b{color:#fff}footer p{color:#c9c6e6}
+@media(max-width:860px){.flow,.qgrid,.cs{grid-template-columns:minmax(0,1fr)}.tabs{flex-direction:row;flex-wrap:wrap}.steps,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ctrls{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="6" fill="none" stroke="#00E5BF" stroke-width="2.5"/><path d="M18 9h-6a4 4 0 0 0 0 8h6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>UrbanChain</div>
+  <h1>How UrbanChain would carry Gilberdyke's power to the <em>Council</em></h1>
+  <p>Your PPA sets the price. UrbanChain is the licensed supplier that delivers that power across the public grid, matches it every half-hour, settles both sides, and covers the gaps.</p>
+  <ul class="facts"><li><b>4.9MVA</b> export · 4.5MW AC · 5.5MWp DC</li><li><b>~4.3–4.8 GWh</b> a year</li><li><b>15-year</b> proposed Council PPA</li><li>Target energisation <b>Aug 2028</b></li></ul>
+  <div class="flow">
+    <svg viewBox="0 0 640 360" role="img" aria-label="Power flow from Gilberdyke Solar through UrbanChain to East Riding of Yorkshire Council">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#00E5BF"/></marker>
+      <marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6C5CE7"/></marker>
+      <marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F59E0B"/></marker></defs>
+      <path class="flowline" d="M170 180H250" stroke="#00E5BF" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+      <path class="flowline" d="M390 180H470" stroke="#00E5BF" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+      <path class="flowline" d="M320 120V82" stroke="#6C5CE7" stroke-width="3" fill="none" marker-end="url(#ap)"/>
+      <path class="flowline" d="M320 282V244" stroke="#F59E0B" stroke-width="3" fill="none" marker-end="url(#aa)"/>
+      <g class="node" tabindex="0" data-k="farm" role="button" aria-label="Gilberdyke Solar">
+        <rect x="10" y="120" width="160" height="120" rx="12" fill="#1a1640" stroke="#3a3470"/>
+        <circle cx="50" cy="158" r="14" fill="#F59E0B"/>
+        <g fill="#2a2556" stroke="#00E5BF" stroke-width="1.2"><path d="M76 170h70l-8 22H68z"/><path d="M82 170l-8 22M96 170l-8 22M110 170l-8 22M124 170l-8 22M138 170l-8 22"/></g>
+        <text x="90" y="222" fill="#fff" font-size="15" font-weight="500" text-anchor="middle" font-family="DM Sans">Gilberdyke Solar</text>
+      </g>
+      <g class="node on" tabindex="0" data-k="uc" role="button" aria-label="UrbanChain">
+        <rect x="250" y="120" width="140" height="124" rx="12" fill="#00E5BF" stroke="#00E5BF"/>
+        <text x="320" y="170" fill="#0D0B2E" font-size="19" font-weight="700" text-anchor="middle" font-family="DM Sans">UrbanChain</text>
+        <text x="320" y="194" fill="#0D0B2E" font-size="12" text-anchor="middle" font-family="JetBrains Mono">matching layer</text>
+        <text x="320" y="214" fill="#0D0B2E" font-size="12" text-anchor="middle" font-family="JetBrains Mono">licensed supplier</text>
+      </g>
+      <g class="node" tabindex="0" data-k="council" role="button" aria-label="East Riding of Yorkshire Council">
+        <rect x="470" y="120" width="160" height="120" rx="12" fill="#1a1640" stroke="#3a3470"/>
+        <g fill="#c9c6e6"><rect x="500" y="146" width="26" height="40" rx="2"/><rect x="532" y="134" width="34" height="52" rx="2"/><rect x="572" y="154" width="28" height="32" rx="2"/></g>
+        <text x="550" y="214" fill="#fff" font-size="15" font-weight="500" text-anchor="middle" font-family="DM Sans">East Riding Council</text>
+      </g>
+      <g class="node" tabindex="0" data-k="surplus" role="button" aria-label="Surplus generation">
+        <rect x="240" y="20" width="160" height="58" rx="12" fill="#1a1640" stroke="#6C5CE7"/>
+        <text x="320" y="55" fill="#fff" font-size="14.5" font-weight="500" text-anchor="middle" font-family="DM Sans">Surplus bought by UC</text>
+      </g>
+      <g class="node" tabindex="0" data-k="topup" role="button" aria-label="Top-up supply">
+        <rect x="240" y="286" width="160" height="58" rx="12" fill="#1a1640" stroke="#F59E0B"/>
+        <text x="320" y="321" fill="#fff" font-size="14.5" font-weight="500" text-anchor="middle" font-family="DM Sans">Top-up when sun is low</text>
+      </g>
+    </svg>
+    <div class="panel" aria-live="polite"><h3 id="pt"></h3><p id="pb"></p><p class="hint">Select a box in the diagram to see what UC does at each step.</p></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <span class="lbl">Half-hourly matching</span>
+  <h2>Every half-hour, <em>matched</em> and settled</h2>
+  <p>Solar output and Council demand rarely line up exactly. Move the sliders to see how a typical day splits between power matched to the Council, surplus UC buys, and top-up UC supplies.</p>
+  <div class="ctrls">
+    <div><label for="m">Month <output id="mo"></output></label><input id="m" type="range" min="1" max="12" value="12"></div>
+    <div><label for="d">Council demand (average) <output id="do"></output></label><input id="d" type="range" min="0.5" max="6" step="0.25" value="2.5"></div>
+  </div>
+  <div class="card"><div class="fig"><svg id="ch" aria-label="Half-hourly generation and demand chart"></svg></div></div>
+  <div class="stats">
+    <div class="stat" style="--c:var(--mint)"><b id="s1"></b><span>of solar matched to the Council</span></div>
+    <div class="stat" style="--c:var(--purple)"><b id="s2"></b><span>surplus bought by UC</span></div>
+    <div class="stat" style="--c:var(--amber)"><b id="s3"></b><span>top-up supplied by UC</span></div>
+  </div>
+  <p class="note">Illustrative profiles for a clear day, not a forecast. Next step: model Gilberdyke against the Council's actual half-hourly data.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <span class="lbl">Your questions</span>
+  <h2>How the structure <em>works</em></h2>
+  <div class="qgrid">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="card ans" role="tabpanel" id="ans" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <span class="lbl">Two routes in</span>
+  <h2>With a PPA, or <em>without</em> one</h2>
+  <p>Gilberdyke brings its own offtaker. Sites in the wider pipeline don't have to.</p>
+  <div class="two">
+    <div class="card"><h3>Private market (Gilberdyke)</h3><p>The generator and the offtaker set the price. UC contracts with both sides for the term, buys any surplus and supplies any top-up. Generators also share in the P442 benefit.</p><div class="chips"><span class="chip hi">Your price</span><span class="chip">Platform fee 0.4p/kWh</span><span class="chip">15-year terms</span></div></div>
+    <div class="card"><h3>Sell into the UC market</h3><p>Sites without an offtaker can sell straight to UC at a price set upfront, choosing how much is guaranteed. A lower match means a higher price on matched volume. Offtakers can join later and move the site onto a private market.</p><div class="chips"><span class="chip hi">100%</span><span class="chip">85%</span><span class="chip">66%</span><span class="chip">35%</span><span class="chip">0%</span></div></div>
+  </div>
+  <div class="steps">
+    <div class="step"><span class="lbl">Step one</span><h3>Gilberdyke</h3><p>Model generation against the Council's half-hourly data and agree the structure alongside the PPA, before it's signed.</p></div>
+    <div class="step"><span class="lbl">Step two</span><h3>Add pipeline sites</h3><p>Bring Colchester, Cheltenham, Leeds and Liverpool sites on as they progress, through either route.</p></div>
+    <div class="step"><span class="lbl">Step three</span><h3>Your own market</h3><p>From around 5 GWh a year of generation, you can run a private market of your own, with one framework across the portfolio.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <span class="lbl">Case studies</span>
+  <h2>Private markets already <em>live</em></h2>
+  <div class="card" style="margin-top:22px">
+    <div class="cs">
+      <div>
+        <span class="lbl">Evtec Group · Black Torrington Solar</span>
+        <h3>A new-build solar farm made bankable through a 15-year private market</h3>
+        <p>Black Torrington is an 8MW subsidy-free solar farm in Devon, built by Eden Sustainable Power with e2 Energy Partners. It was the first generation asset contracted through UrbanChain's private market. Evtec Group, a tier 1 automotive supplier, is the anchor buyer across three manufacturing sites, on a fixed commodity rate for the full term. More generators and buyers are joining the market as it grows.</p>
+        <blockquote>"That's what got the funder over the line."<cite>Scott Burrows, Founder &amp; Director, Eden Sustainable Power &amp; e2 Energy Partners</cite></blockquote>
+        <p><a href="https://www.urbanchain.co.uk/case-studies/evtec-group">Read the Evtec case study</a></p>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b>8MW</b><span>new-build solar, ~8 GWh a year</span></div>
+        <div class="kpi"><b>15 yr</b><span>fixed commodity rate</span></div>
+        <div class="kpi"><b>10,027 MWh</b><span>matched, Jan–Apr 2026</span></div>
+        <div class="kpi"><b>22</b><span>private market generators</span></div>
+      </div>
+    </div>
+    <div class="cs">
+      <div>
+        <span class="lbl">Yorkshire Cricket · Headingley</span>
+        <h3>Headingley on 100% renewable power, sourced more locally over time</h3>
+        <p>In September 2026, Yorkshire County Cricket Club named UrbanChain its exclusive energy partner and supplier. From 1 January 2027, Headingley runs on 100% renewable energy, matched half-hourly with verified provenance. The club aims to source more of its power from Yorkshire-based generators over time, so East Yorkshire generation like Gilberdyke is a natural fit.</p>
+        <p><a href="https://yorkshireccc.com/news/yorkshire-cricket-and-urbanchain-partner-to-power-headingley-with-renewable-energy/">Read the announcement</a></p>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b>100%</b><span>renewable from Jan 2027</span></div>
+        <div class="kpi"><b>Half-hourly</b><span>matching and provenance</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b>Next step:</b> a follow-up call with our origination and capital investment teams to go through indicative pricing, settlement costs and the Council's half-hourly data.</p>
+  <p>Sarah Espir · Partnerships Account Executive, UrbanChain · s.espir@urbanchain.co.uk</p>
+</div></footer>
+
+<script>{
+const N={
+ farm:["Gilberdyke Solar","UC registers the site's export meter and contracts for its generation over the term. The site is paid the agreed price on matched volume. There's no penalty if generation falls short. UC covers the gap."],
+ uc:["UrbanChain in the middle","UC Energy Ltd is Ofgem-licensed. We run a private energy market under the BSC P442 framework and contract with both sides, so the generator and the Council keep their agreed price while UC delivers, matches and settles it across the public grid. Both sides see half-hourly data in the UC portal."],
+ council:["East Riding of Yorkshire Council","The Council's sites switch supply to UC. They get Gilberdyke's power at the PPA price, with REGOs passed through, so the renewable claim is backed by matched half-hourly generation."],
+ surplus:["Surplus generation","When Gilberdyke produces more than the Council needs, UC buys the excess at a price agreed upfront, so the revenue on unmatched volume is known. UC resells it across its portfolio."],
+ topup:["Top-up supply","At night, in winter and on cloudy days, UC supplies the rest of the Council's demand at UC's supply price. This comes from UC's renewable portfolio (around 1.4 TWh) and renewable partners, with the grid as a last resort. The Council's supply is always covered."]
+};
+const pt=document.getElementById('pt'),pb=document.getElementById('pb');
+const nodes=[...document.querySelectorAll('.node')];
+function pick(k){nodes.forEach(n=>n.classList.toggle('on',n.dataset.k===k));pt.textContent=N[k][0];pb.textContent=N[k][1]}
+nodes.forEach(n=>{n.addEventListener('click',()=>pick(n.dataset.k));n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n.dataset.k)}})});
+pick('uc');
+
+const Q=[
+ ["PPAs and long-term offtake","In a private energy market, the generator and the offtaker set the price and volume between them. UC is the licensed supplier in the middle.",["UC contracts with both the SPV and the Council, for the same term as the PPA","15-year PPA-style terms are supported","More offtakers can be added to the market over time"]],
+ ["Sleeving, matching, metering and settlement","UC handles the regulated side end to end.",["Export MPAN registered and settled with UC","Generation matched to Council demand every half-hour","BSC settlement and metering arrangements handled by UC, with REGOs passed through","Half-hourly data for both sides in the UC portal"]],
+ ["Surplus and shortfall","Generation and demand will never match exactly. UC covers both directions.",["Surplus: UC buys it at a price agreed upfront","Shortfall: UC tops up the Council at UC's supply price, with no penalty to the SPV","Adding buyers or sites over time increases the matched share"]],
+ ["Transparent pricing","The price is the one agreed between the generator and the offtaker. Every other cost is shown on its own line.",["UC platform fee: 0.4p/kWh","Non-commodity costs (network and policy charges) shown line by line","Generators also share in the P442 benefit","Indicative pricing breakdown for Gilberdyke to follow"]],
+ ["Long-term investment and project finance","Bankability is what makes new generation happen. The Evtec case study below shows it working.",["Our capital investment team supports commercial structure, bankability and letters of credit","Contract structure shaped alongside the PPA, before it's signed","Happy to talk directly with your investors and advisers"]]
+];
+const tabs=document.getElementById('tabs'),ans=document.getElementById('ans');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+tabs.innerHTML=Q.map((q,i)=>`<button role="tab" id="t${i}" aria-selected="${i===0}">${esc(q[0])}</button>`).join('');
+function showQ(i){[...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));const q=Q[i];ans.innerHTML=`<h3>${esc(q[0])}</h3><p>${esc(q[1])}</p><ul>${q[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
+[...tabs.children].forEach((b,i)=>b.addEventListener('click',()=>showQ(i)));
+tabs.addEventListener('keydown',e=>{const c=[...tabs.children],i=c.indexOf(document.activeElement);if(i<0)return;let n=null;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=(i+1)%c.length;if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=(i-1+c.length)%c.length;if(n!==null){e.preventDefault();c[n].focus();showQ(n)}});
+showQ(0);
+
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const m=document.getElementById('m'),d=document.getElementById('d'),ch=document.getElementById('ch');
+function data(){
+ const mo=+m.value,s=(1+Math.cos(2*Math.PI*(mo-6)/12))/2,len=7.5+9.5*s,rise=12.4-len/2,pk=4.4*(0.3+0.7*s),avg=+d.value;
+ const g=[],dm=[];
+ for(let i=0;i<48;i++){const t=i/2+0.25,x=(t-rise)/len;g.push(x>0&&x<1?pk*Math.pow(Math.sin(Math.PI*x),1.4):0);
+  const work=t>7.5&&t<18?1:0;dm.push(avg*(0.55+0.75*work*(1-Math.abs(t-12.75)/12)))}
+ const k=avg*48/dm.reduce((a,b)=>a+b,0);for(let i=0;i<48;i++)dm[i]*=k;
+ return{g,dm,mo}
+}
+function draw(){
+ const{g,dm,mo}=data();document.getElementById('mo').textContent=M[mo-1];document.getElementById('do').textContent=(+d.value).toFixed(2)+' MW';
+ let G=0,D=0,Mt=0;for(let i=0;i<48;i++){G+=g[i];D+=dm[i];Mt+=Math.min(g[i],dm[i])}
+ const pc=v=>Math.round(v*100)+'%',mwh=v=>Math.round(v/2).toLocaleString('en-GB')+' MWh';
+ document.getElementById('s1').textContent=G?pc(Mt/G):'–';
+ document.getElementById('s2').textContent=mwh(G-Mt);
+ document.getElementById('s3').textContent=mwh(D-Mt);
+ const W=ch.clientWidth,H=ch.clientHeight,sm=W<520,L=sm?28:40,R=8,T=30,B=28,ymax=Math.max(5,...dm)*1.05;
+ const X=i=>L+(W-L-R)*i/47,Y=v=>T+(H-T-B)*(1-v/ymax);
+ const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+ const area=(top,bot)=>path(top)+bot.map((v,i)=>i).reverse().map(i=>'L'+X(i).toFixed(1)+' '+Y(bot[i]).toFixed(1)).join('')+'Z';
+ const mt=g.map((v,i)=>Math.min(v,dm[i])),z=g.map(()=>0);
+ const sur=g.map((v,i)=>Math.max(v,dm[i])),top=dm.map((v,i)=>Math.max(v,g[i]));
+ let ax='';for(let v=0;v<=ymax;v+=sm?2:1)ax+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--dim)">${v}</text>`;
+ for(let h=0;h<=24;h+=sm?6:3){const i=Math.min(47,h*2);ax+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--dim)">${String(h%24).padStart(2,'0')}:00</text>`}
+ const lg=[['#00E5BF','Matched'],['#6C5CE7','Surplus'],['#F59E0B','Top-up']];let lx=L;
+ const leg=lg.map(([c,t])=>{const s=`<rect x="${lx}" y="6" width="12" height="12" rx="3" fill="${c}"/><text x="${lx+18}" y="17" font-size="13" fill="var(--ink)">${t}</text>`;lx+=sm?86:100;return s}).join('');
+ ch.innerHTML=ax+`<text x="${W-R}" y="17" text-anchor="end" font-size="12" fill="var(--dim)">MW</text>`+leg+
+ `<path d="${area(mt,z)}" fill="#00E5BF" opacity=".85"/>`+
+ `<path d="${area(sur,dm)}" fill="#6C5CE7" opacity=".75"/>`+
+ `<path d="${area(top,g)}" fill="#F59E0B" opacity=".35"/>`+
+ `<path d="${path(dm)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`+
+ `<path d="${path(g)}" fill="none" stroke="#00B396" stroke-width="1.5"/>`;
+}
+m.addEventListener('input',draw);d.addEventListener('input',draw);
+const ro=new ResizeObserver(draw);ro.observe(ch);
+}</script>
+</body>
+</html>
